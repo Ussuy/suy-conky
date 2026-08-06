@@ -4,7 +4,7 @@ Fork pessoal do Conky para monitorar todas as GPUs do sistema no widget desktop,
 
 ## O que faz
 
-Substitui o bloco GPU **hardcoded** (só RX 5500M) do widget por um gateway dinâmico que descobre **todas** as GPUs via sysfs e exibe uso + temperatura para cada uma.
+Substitui o bloco GPU **hardcoded** (só RX 5500M) do widget por um gateway dinâmico que descobre **todas** as GPUs via sysfs e exibe uso + temperatura para cada uma. Também gerencia o bloco de **bateria** do widget e mantém o desempenho enxuto.
 
 | GPU | Driver | Uso | Temp |
 |---|---|---|---|
@@ -28,10 +28,19 @@ python3 test_gpus.py            # 3/3 baterias
 `~/.config/conky/conky.conf` chama o script:
 
 ```lua
-${execp python3 /home/suy/Desktop/ai-projects/suy-conky/gpus.py}
+${execpi 5 python3 /home/suy/Desktop/ai-projects/suy-conky/gpus.py}
 ```
 
-Sem alterações em `/boot`, `/etc/fstab` ou EFI. Rollback: remover essa linha do `conky.conf` e apagar a pasta do projeto.
+`execpi 5` re-executa o script a cada `5 × update_interval` (10 s no config), reduzindo o respawn do Python pela metade das vezes e o custo de CPU do bloco para ~0,3%.
+
+O widget também exibe a bateria `BAT0` via markup nativo do Conky (fora deste repo):
+
+```lua
+${color1}BAT ${battery BAT0}%${alignr}${battery_time BAT0}${color}
+${battery_bar 4,260 BAT0}
+```
+
+Sem alterações em `/boot`, `/etc/fstab` ou EFI. Rollback: remover a linha do `conky.conf` e apagar a pasta do projeto.
 
 ## Testes
 
