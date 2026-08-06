@@ -15,6 +15,7 @@ Substitui o bloco GPU **hardcoded** (só RX 5500M) do widget por um gateway din�
 
 - `gpus.py` — Python stdlib (somente leitura, sem sudo) que gera o markup Conky.
 - `test_gpus.py` — bateria de testes com fixtures de sysfs em `/tmp/opencode/suy-conky-fake/`.
+- `conky.conf` — cópia versionada do widget (`~/.config/conky/conky.conf`) para consulta e rollback.
 
 ## Uso
 
