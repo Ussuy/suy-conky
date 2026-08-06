@@ -1,6 +1,6 @@
 # suy-conky
 
-Fork pessoal do Conky para monitorar todas as GPUs do sistema no widget desktop, no estilo One Dark do `conky.conf` original.
+Fork pessoal do Conky para monitorar todas as GPUs do sistema no widget desktop, no estilo One Dark do `conky.conf` original. O topo do widget exibe o título **Suy Conky**.
 
 ## O que faz
 
