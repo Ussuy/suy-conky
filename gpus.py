@@ -147,7 +147,7 @@ def find_gpus(drm):
 def render(drm, coretemp_dir):
     lines = []
     lines.append(
-        "${font DejaVu Sans Mono:bold:size=11}"
+        "${font DejaVu Sans Mono:bold:size=13}"
         f"${{color {C_GPU}}}⎈ GPU ${{color}}${{hr 2}}"
     )
     gpus = list(find_gpus(drm))
@@ -167,7 +167,7 @@ def render(drm, coretemp_dir):
         usage = fetch_usage(card, driver)
         temp = fetch_temp(card, driver, coretemp_dir)
 
-        lines.append("${font DejaVu Sans Mono:size=10}")
+        lines.append("${font DejaVu Sans Mono:size=11}")
         lines.append(
             f"${{color {C_GPU}}}⎈ {label}${{color}}"
             f"${{alignr}}${{color {C_MUTED}}}{os.path.basename(card)}${{color}}"
