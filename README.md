@@ -1,10 +1,10 @@
 # suy-conky
 
-Fork pessoal do Conky para monitorar todas as GPUs do sistema no widget desktop, no estilo One Dark do `conky.conf` original. O topo do widget exibe o título **Suy Conky**.
+Fork pessoal do Conky para monitorar todas as GPUs do sistema como um **widget toggle** (Ctrl+Shift+L mostra, ESC esconde), no estilo One Dark dos widgets `Suy Logs`/`Suy Monitor`. O topo do widget exibe o título **Suy Conky**.
 
 ## O que faz
 
-Substitui o bloco GPU **hardcoded** (só RX 5500M) do widget por um gateway dinâmico que descobre **todas** as GPUs via sysfs e exibe uso + temperatura para cada uma. Também gerencia o bloco de **bateria** do widget e mantém o desempenho enxuto.
+Exibe CPU/MEM/SWP, **todas** as GPUs (descoberta dinâmica via sysfs), DISK, bateria `BAT0` e NET em um painel **centralizado** que abre sob demanda — não fica fixo no desktop.
 
 | GPU | Driver | Uso | Temp |
 |---|---|---|---|
@@ -13,35 +13,37 @@ Substitui o bloco GPU **hardcoded** (só RX 5500M) do widget por um gateway din�
 
 ## Arquivos
 
-- `gpus.py` — Python stdlib (somente leitura, sem sudo) que gera o markup Conky.
+- `gpus.py` — Python stdlib (somente leitura, sem sudo) que gera o markup Conky das GPUs.
 - `test_gpus.py` — bateria de testes com fixtures de sysfs em `/tmp/opencode/suy-conky-fake/`.
-- `conky.conf` — cópia versionada do widget (`~/.config/conky/conky.conf`) para consulta e rollback.
+- `conky.conf` — config do widget toggle (janela `normal`, centralizada, título **Suy Conky**).
+- `suy-conky-control.py` — daemon X11: `toggle`/`show`/`hide` via socket + captura de **ESC**.
+- `start-suy-conky.sh` — sobe o conky (oculto) + daemon de controle.
+- `suy-conky-icon.svg` — ícone do app (256 px).
 
 ## Uso
 
 ```bash
 python3 gpus.py                 # markup real das GPUs
-python3 test_gpus.py            # 3/3 baterias
+python3 test_gpus.py            # bateria de testes
+bash start-suy-conky.sh         # sobe widget oculto + daemon
+python3 suy-conky-control.py toggle   # alterna visibilidade
 ```
+
+- **Ctrl+Shift+L** (keybinding GNOME) — mostra/esconde o widget.
+- **ESC** — esconde (capturado apenas enquanto visível).
+- Launcher na área de trabalho: `Suy Conky.desktop`.
 
 ## Integração
 
-`~/.config/conky/conky.conf` chama o script:
+O conky roda sempre (daemon). A janela X é mapeada/desmapeada via `XMapWindow`/`XUnmapWindow` (operação leve, sem reiniciar o conky). O markup das GPUs é consumido em `conky.conf`:
 
 ```lua
 ${execpi 5 python3 /home/suy/Desktop/ai-projects/suy-conky/gpus.py}
 ```
 
-`execpi 5` re-executa o script a cada `5 × update_interval` (10 s no config), reduzindo o respawn do Python pela metade das vezes e o custo de CPU do bloco para ~0,3%.
+`execpi 5` re-executa o script a cada `5 × update_interval` (10 s no config), reduzindo o custo de CPU do bloco para ~0,3%.
 
-O widget também exibe a bateria `BAT0` via markup nativo do Conky (fora deste repo):
-
-```lua
-${color1}BAT ${battery BAT0}%${alignr}${battery_time BAT0}${color}
-${battery_bar 4,260 BAT0}
-```
-
-Sem alterações em `/boot`, `/etc/fstab` ou EFI. Rollback: remover a linha do `conky.conf` e apagar a pasta do projeto.
+Sem alterações em `/boot`, `/etc/fstab` ou EFI. Rollback: `pkill -f suy-conky` + remover `suy-conky.desktop` da área, o autostart `~/.config/autostart/suy-conky.desktop` e o keybinding GNOME `suy-conky/`.
 
 ## Testes
 
