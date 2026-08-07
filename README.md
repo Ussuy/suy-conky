@@ -31,7 +31,8 @@ python3 suy-conky-control.py toggle   # alterna visibilidade
 
 - **Ctrl+Shift+L** (keybinding GNOME) — mostra/esconde o widget.
 - **ESC** — esconde (capturado apenas enquanto visível).
-- Launcher na área de trabalho: `Suy Conky.desktop`.
+- Launcher na área de trabalho: `Suy Conky.desktop` (chama `suy-conky-control.py show`).
+- O daemon é **auto-curativo**: se o conky não estiver no ar, ele sobe o widget antes de aplicar o comando (nenhum `toggle`/`show` fica mudo).
 
 ## Integração
 
