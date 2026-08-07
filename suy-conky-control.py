@@ -200,6 +200,26 @@ def _silence_error(display, error):
     return 0
 
 
+def _ensure_widget(x11):
+    """Se o conky não estiver com a janela no ar, sobe o widget e aguarda."""
+    if x11.find(TITLE):
+        return True
+    try:
+        import subprocess
+        subprocess.Popen(
+            ["setsid", "nohup", "bash", START],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        return False
+    for _ in range(50):
+        time.sleep(0.1)
+        if x11.find(TITLE):
+            return True
+    return False
+
+
 def run_daemon():
     x11 = X11()
     x11.x.XSetErrorHandler(_silence_error)
@@ -219,6 +239,8 @@ def run_daemon():
             conn, _ = srv.accept()
             data = conn.recv(32).decode().strip()
             conn.close()
+            if data in ("toggle", "show") and not _ensure_widget(x11):
+                continue
             wins = x11.find(TITLE)
             if not wins:
                 continue
