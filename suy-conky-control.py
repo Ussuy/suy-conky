@@ -223,6 +223,13 @@ def _ensure_widget(x11):
 def run_daemon():
     x11 = X11()
     x11.x.XSetErrorHandler(_silence_error)
+    # Inicia com o widget oculto: assim que a janela do conky aparecer, desmapeia.
+    for _ in range(80):
+        wins = x11.find(TITLE)
+        if wins:
+            x11.hide(wins[0])
+            break
+        time.sleep(0.1)
     try:
         os.remove(SOCK)
     except OSError:
